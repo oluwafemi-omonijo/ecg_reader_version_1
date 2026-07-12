@@ -6,181 +6,278 @@
 <title>ECG Reading Agent</title>
 <style>
   :root {
-    --bg:#0f1512;--panel:#161f1b;--grid-pink:#e8888f;--ink:#eef2ef;
-    --ink-dim:#9fb0a8;--trace:#6be6a0;--warn:#e0b256;--bad:#e0716b;
-    --good:#6be6a0;--mono:'JetBrains Mono','SF Mono',Consolas,monospace;
+    --bg: #0f1512;
+    --panel: #161f1b;
+    --grid-pink: #e8888f;
+    --ink: #eef2ef;
+    --ink-dim: #9fb0a8;
+    --trace: #6be6a0;
+    --warn: #e0b256;
+    --bad: #e0716b;
+    --good: #6be6a0;
+    --mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
   }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--mono);min-height:100vh;
-  background-image:linear-gradient(rgba(232,136,143,.06) 1px,transparent 1px),
-  linear-gradient(90deg,rgba(232,136,143,.06) 1px,transparent 1px);background-size:8px 8px;}
-  header{padding:28px 32px 16px;border-bottom:1px solid rgba(232,136,143,.2)}
-  header h1{margin:0;font-size:20px}
-  header .sub{color:var(--ink-dim);font-size:12.5px;margin-top:6px;max-width:640px;line-height:1.5}
-  main{max-width:880px;margin:0 auto;padding:28px 32px 80px}
-  .dropzone{border:1px dashed rgba(232,136,143,.45);border-radius:4px;padding:36px;text-align:center;
-  cursor:pointer;background:var(--panel)}
-  .dropzone:hover,.dropzone.drag{border-color:var(--trace);background:#1b241f}
-  .dropzone .hint{color:var(--ink-dim);font-size:12px;margin-top:8px}
-  input[type=file]{display:none}
-  .preview{margin-top:18px;text-align:center}
-  .preview img{max-width:100%;border-radius:3px;border:1px solid rgba(255,255,255,.08)}
-  button.run{margin-top:18px;width:100%;padding:12px;background:var(--trace);color:#05130a;border:none;
-  border-radius:3px;font-family:var(--mono);font-weight:700;cursor:pointer}
-  button.run:disabled{background:#33403a;color:#6f7c76}
-  .status{font-size:12.5px;color:var(--ink-dim);margin-top:10px}
-  .results{margin-top:28px;display:none}
-  .verdict{display:flex;justify-content:space-between;padding:16px 18px;border-radius:3px;border:1px solid}
-  .verdict.normal{border-color:var(--good);background:rgba(107,230,160,.08)}
-  .verdict.abnormal{border-color:var(--bad);background:rgba(224,113,107,.08)}
-  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
-  .metric{background:var(--panel);border:1px solid rgba(232,136,143,.15);padding:14px}
-  .metric .k{font-size:10px;color:var(--ink-dim)}
-  .metric .v{font-size:22px;font-weight:700}
-  .flags .f{padding:8px 12px;border-left:2px solid var(--warn);background:rgba(224,178,86,.06);margin-bottom:6px}
-  .plot-wrap img{width:100%}
-  .warnings,.disclaimer{font-size:11px;color:var(--ink-dim)}
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--mono);
+    min-height: 100vh;
+    background-image:
+      linear-gradient(rgba(232,136,143,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(232,136,143,0.06) 1px, transparent 1px);
+    background-size: 8px 8px;
+  }
+  header {
+    padding: 28px 32px 16px;
+    border-bottom: 1px solid rgba(232,136,143,0.2);
+  }
+  header h1 {
+    margin: 0;
+    font-size: 20px;
+    letter-spacing: 0.02em;
+    font-weight: 600;
+  }
+  header .sub {
+    color: var(--ink-dim);
+    font-size: 12.5px;
+    margin-top: 6px;
+    max-width: 640px;
+    line-height: 1.5;
+  }
+  main {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 28px 32px 80px;
+  }
+  .dropzone {
+    border: 1px dashed rgba(232,136,143,0.45);
+    border-radius: 4px;
+    padding: 36px;
+    text-align: center;
+    cursor: pointer;
+    background: var(--panel);
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .dropzone:hover, .dropzone.drag {
+    border-color: var(--trace);
+    background: #1b241f;
+  }
+  .dropzone .hint { color: var(--ink-dim); font-size: 12px; margin-top: 8px; }
+  input[type=file] { display: none; }
+  .preview { margin-top: 18px; text-align: center; }
+  .preview img { max-width: 100%; border-radius: 3px; border: 1px solid rgba(255,255,255,0.08); }
+  button.run {
+    margin-top: 18px;
+    width: 100%;
+    padding: 12px;
+    background: var(--trace);
+    color: #05130a;
+    border: none;
+    border-radius: 3px;
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+  button.run:disabled { background: #33403a; color: #6f7c76; cursor: not-allowed; }
+
+  .status { font-size: 12.5px; color: var(--ink-dim); margin-top: 10px; min-height: 16px; }
+
+  .results { margin-top: 28px; display: none; }
+  .verdict {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 18px; border-radius: 3px; margin-bottom: 18px;
+    border: 1px solid;
+  }
+  .verdict.normal { border-color: var(--good); background: rgba(107,230,160,0.08); }
+  .verdict.abnormal { border-color: var(--bad); background: rgba(224,113,107,0.08); }
+  .verdict .label { font-size: 14px; font-weight: 700; letter-spacing: 0.04em; }
+  .verdict.normal .label { color: var(--good); }
+  .verdict.abnormal .label { color: var(--bad); }
+
+  .grid3 {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+    margin-bottom: 18px;
+  }
+  .metric {
+    background: var(--panel); border: 1px solid rgba(232,136,143,0.15);
+    border-radius: 3px; padding: 14px;
+  }
+  .metric .k { font-size: 10.5px; color: var(--ink-dim); text-transform: uppercase; letter-spacing: 0.06em; }
+  .metric .v { font-size: 22px; font-weight: 700; margin-top: 4px; }
+  .metric .v .unit { font-size: 12px; color: var(--ink-dim); font-weight: 500; margin-left: 4px; }
+
+  .flags { margin-bottom: 18px; }
+  .flags .f { padding: 8px 12px; border-left: 2px solid var(--warn); background: rgba(224,178,86,0.06); font-size: 12.5px; margin-bottom: 6px; color: #f0d9a8; }
+
+  .plot-wrap { margin-bottom: 18px; }
+  .plot-wrap img { width: 100%; border-radius: 3px; border: 1px solid rgba(255,255,255,0.08); }
+
+  .warnings { font-size: 11.5px; color: var(--ink-dim); line-height: 1.6; margin-bottom: 14px; }
+  .warnings .w { margin-bottom: 4px; }
+
+  .disclaimer {
+    font-size: 11px; color: var(--ink-dim); border-top: 1px solid rgba(255,255,255,0.08);
+    padding-top: 14px; line-height: 1.6;
+  }
+  .disclaimer strong { color: var(--warn); }
+
+  #apiBase { font-size: 11px; color: var(--ink-dim); }
+  .cfg { margin-top: 8px; display:flex; gap:8px; align-items:center; }
+  .cfg input { background: var(--panel); border: 1px solid rgba(255,255,255,0.12); color: var(--ink); font-family: var(--mono); font-size: 11px; padding: 6px 8px; border-radius: 3px; width: 220px; }
 </style>
 </head>
 <body>
 <header>
-<h1>ECG Reading Agent</h1>
-<div class="sub">
-Upload a photo or scan of a printed ECG strip. The agent digitizes the trace and computes RR interval,
-heart rate, QRS duration, QT/QTc and flags abnormal values.
-</div>
-</header>
+  <h1>ECG Reading Agent</h1>
+  <div class="sub">
+    Upload a photo or scan of a printed ECG strip. The agent digitizes the trace and
+    computes RR interval, heart rate, QRS duration, QT/QTc, then flags results against
+    standard reference ranges. Research/educational prototype -- not a diagnostic device.
+  </div>
+  </header>
 
 <main>
-<div class="dropzone" id="dropzone">
-<div>Drop an ECG strip image here, or click to choose a file</div>
-<div class="hint">JPG / PNG</div>
-<input type="file" id="fileInput" accept="image/*">
-</div>
+  <div class="dropzone" id="dropzone">
+    <div>Drop an ECG strip image here, or click to choose a file</div>
+    <div class="hint">JPG / PNG -- clear, flat, well-lit photo works best. Avoid glare and heavy skew.</div>
+    <input type="file" id="fileInput" accept="image/*" />
+  </div>
+  <div class="preview" id="preview"></div>
+  <button class="run" id="runBtn" disabled>Analyze ECG</button>
+  <div class="status" id="status"></div>
 
-<div class="preview" id="preview"></div>
+  <div class="results" id="results">
+    <div class="verdict" id="verdict">
+      <span class="label" id="verdictLabel">--</span>
+    </div>
 
-<button class="run" id="runBtn" disabled>Analyze ECG</button>
+    <div class="grid3" id="metricsGrid"></div>
 
-<div class="status" id="status"></div>
+    <div class="flags" id="flagsBox"></div>
 
-<div class="results" id="results">
-<div class="verdict" id="verdict"><span id="verdictLabel"></span></div>
-<div class="grid3" id="metricsGrid"></div>
-<div class="flags" id="flagsBox"></div>
-<div class="plot-wrap" id="plotWrap"></div>
-<div class="warnings" id="warningsBox"></div>
-<div class="disclaimer" id="disclaimerBox"></div>
-</div>
+    <div class="plot-wrap" id="plotWrap"></div>
+
+    <div class="warnings" id="warningsBox"></div>
+
+    <div class="disclaimer" id="disclaimerBox"></div>
+  </div>
 </main>
 
 <script>
-const dropzone=document.getElementById("dropzone");
-const fileInput=document.getElementById("fileInput");
-const preview=document.getElementById("preview");
-const runBtn=document.getElementById("runBtn");
-const statusEl=document.getElementById("status");
-const resultsEl=document.getElementById("results");
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
+const preview = document.getElementById('preview');
+const runBtn = document.getElementById('runBtn');
+const statusEl = document.getElementById('status');
+const resultsEl = document.getElementById('results');
 
-let selectedFile=null;
+let selectedFile = null;
 
-dropzone.onclick=()=>fileInput.click();
+dropzone.addEventListener('click', () => fileInput.click());
+dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('drag'); });
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
+dropzone.addEventListener('drop', (e) => {
+  e.preventDefault();
+  dropzone.classList.remove('drag');
+  if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+});
+fileInput.addEventListener('change', (e) => {
+  if (e.target.files.length) handleFile(e.target.files[0]);
+});
 
-dropzone.ondragover=e=>{e.preventDefault();dropzone.classList.add("drag");};
-dropzone.ondragleave=()=>dropzone.classList.remove("drag");
-dropzone.ondrop=e=>{
- e.preventDefault();
- dropzone.classList.remove("drag");
- if(e.dataTransfer.files.length)handleFile(e.dataTransfer.files[0]);
-};
-
-fileInput.onchange=e=>{
- if(e.target.files.length)handleFile(e.target.files[0]);
-};
-
-function handleFile(file){
- selectedFile=file;
- preview.innerHTML=`<img src="${URL.createObjectURL(file)}">`;
- runBtn.disabled=false;
- resultsEl.style.display="none";
- statusEl.textContent="";
+function handleFile(file) {
+  selectedFile = file;
+  const url = URL.createObjectURL(file);
+  preview.innerHTML = `<img src="${url}" alt="ECG preview" />`;
+  runBtn.disabled = false;
+  resultsEl.style.display = 'none';
+  statusEl.textContent = '';
 }
 
-runBtn.onclick=async()=>{
- if(!selectedFile)return;
+runBtn.addEventListener('click', async () => {
+  if (!selectedFile) return;
+  runBtn.disabled = true;
+  statusEl.textContent = 'Analyzing -- calibrating grid, digitizing trace, detecting peaks...';
+  resultsEl.style.display = 'none';
 
- const formData=new FormData();
- formData.append("file",selectedFile);
+  const formData = new FormData();
+  formData.append('file', selectedFile);
 
- runBtn.disabled=true;
- statusEl.textContent="Analyzing ECG...";
+  try {
+    const base = window.location.origin;
+    const resp = await fetch(`${base}/analyze`, { method: 'POST', body: formData });
+    const data = await resp.json();
 
- try{
-   const resp=await fetch("/analyze",{
-      method:"POST",
-      body:formData
-   });
-
-   const data=await resp.json();
-
-   if(!resp.ok){
-      statusEl.textContent=data.detail || "Analysis failed.";
-      runBtn.disabled=false;
+    if (!resp.ok) {
+      statusEl.textContent = `Error: ${data.detail || 'analysis failed'}`;
+      runBtn.disabled = false;
       return;
-   }
+    }
 
-   renderResults(data);
-   statusEl.textContent="Analysis complete.";
+    renderResults(data);
+    statusEl.textContent = 'Done. Review flagged items against the digitized trace below.';
+  } catch (err) {
+    statusEl.textContent = 'Unable to connect to the ECG server. Please try again later.';
+  } finally {
+    runBtn.disabled = false;
+  }
+});
 
- }catch(err){
-   statusEl.textContent="Could not connect to the ECG server.";
- }
+function renderResults(data) {
+  const r = data.result;
+  resultsEl.style.display = 'block';
 
- runBtn.disabled=false;
-};
+  const verdictEl = document.getElementById('verdict');
+  const verdictLabel = document.getElementById('verdictLabel');
+  const isAbnormal = r.classification.overall.startsWith('ABNORMAL');
+  verdictEl.className = 'verdict ' + (isAbnormal ? 'abnormal' : 'normal');
+  verdictLabel.textContent = r.classification.overall;
 
-function renderResults(data){
+  const metricsGrid = document.getElementById('metricsGrid');
+  metricsGrid.innerHTML = '';
+  const metrics = [
+    ['Heart Rate', r.rr.heart_rate_bpm, 'bpm'],
+    ['Mean RR Interval', r.rr.mean_rr_ms, 'ms'],
+    ['QRS Duration', r.qrs_duration_ms, 'ms'],
+    ['QT Interval', r.qt ? r.qt.qt_ms : null, 'ms'],
+    ['QTc (Bazett)', r.qt ? r.qt.qtc_bazett_ms : null, 'ms'],
+    ['QTc (Fridericia)', r.qt ? r.qt.qtc_fridericia_ms : null, 'ms'],
+  ];
+  metrics.forEach(([k, v, unit]) => {
+    const div = document.createElement('div');
+    div.className = 'metric';
+    div.innerHTML = `<div class="k">${k}</div><div class="v">${v !== null && v !== undefined ? v : '--'}<span class="unit">${v !== null && v !== undefined ? unit : ''}</span></div>`;
+    metricsGrid.appendChild(div);
+  });
 
- const r=data.result;
+  const flagsBox = document.getElementById('flagsBox');
+  flagsBox.innerHTML = '';
+  if (r.classification.flags.length) {
+    r.classification.flags.forEach(f => {
+      const div = document.createElement('div');
+      div.className = 'f';
+      div.textContent = f;
+      flagsBox.appendChild(div);
+    });
+  }
 
- resultsEl.style.display="block";
+  const plotWrap = document.getElementById('plotWrap');
+  plotWrap.innerHTML = data.debug_plot_png_base64
+    ? `<img src="data:image/png;base64,${data.debug_plot_png_base64}" alt="Digitized trace" />`
+    : '';
 
- const verdict=document.getElementById("verdict");
- const label=document.getElementById("verdictLabel");
+  const warningsBox = document.getElementById('warningsBox');
+  warningsBox.innerHTML = r.warnings.length
+    ? '<div><strong>Notes:</strong></div>' + r.warnings.map(w => `<div class="w">- ${w}</div>`).join('')
+    : '';
 
- const abnormal=r.classification.overall.startsWith("ABNORMAL");
-
- verdict.className="verdict "+(abnormal?"abnormal":"normal");
- label.textContent=r.classification.overall;
-
- const metrics=[
- ["Heart Rate",r.rr.heart_rate_bpm,"bpm"],
- ["Mean RR",r.rr.mean_rr_ms,"ms"],
- ["QRS",r.qrs_duration_ms,"ms"],
- ["QT",r.qt?r.qt.qt_ms:null,"ms"],
- ["QTc",r.qt?r.qt.qtc_bazett_ms:null,"ms"],
- ["QTc F",r.qt?r.qt.qtc_fridericia_ms:null,"ms"]
- ];
-
- const grid=document.getElementById("metricsGrid");
- grid.innerHTML="";
-
- metrics.forEach(m=>{
-   grid.innerHTML+=`<div class="metric"><div class="k">${m[0]}</div><div class="v">${m[1]??"--"} ${m[1]!=null?m[2]:""}</div></div>`;
- });
-
- document.getElementById("flagsBox").innerHTML=
- (r.classification.flags||[]).map(f=>`<div class="f">${f}</div>`).join("");
-
- document.getElementById("plotWrap").innerHTML=
- data.debug_plot_png_base64?
- `<img src="data:image/png;base64,${data.debug_plot_png_base64}">`:"";
-
- document.getElementById("warningsBox").innerHTML=
- (r.warnings||[]).join("<br>");
-
- document.getElementById("disclaimerBox").innerHTML=
- `<strong>Disclaimer:</strong> ${r.disclaimer}`;
+  document.getElementById('disclaimerBox').innerHTML =
+    `<strong>Disclaimer:</strong> ${r.disclaimer}`;
 }
 </script>
 </body>
